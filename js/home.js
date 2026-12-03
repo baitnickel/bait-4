@@ -157,6 +157,7 @@ function flexTest(testOutput) {
     duration.style.fontSize = timesFontSize;
     duration.append(durationValue);
     container.append(time, progressBar, duration);
+    // ☐ ▷ □
     const playIcon = '▶️';
     const pauseIcon = '⏸';
     const rewindIcon = '⏮';

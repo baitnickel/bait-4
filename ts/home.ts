@@ -179,6 +179,7 @@ function flexTest(testOutput: HTMLDivElement) {
 
 	container.append(time, progressBar, duration);
 
+	// ☐ ▷ □
 	const playIcon = '▶️';
 	const pauseIcon = '⏸';
 	const rewindIcon = '⏮';

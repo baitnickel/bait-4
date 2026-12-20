@@ -7,6 +7,26 @@
  */
 
 const SVG = 'http://www.w3.org/2000/svg';
+
+const presentation = '\ufe0e' /** Text: '\ufe0e' Emoji: '\ufe0f' */
+export const EjectSymbol = '\u23cf' + presentation;
+export const FastBackSymbol = '\u23ea' + presentation;
+export const FastForwardSymbol = '\u23e9' + presentation;
+export const InformationSymbol = '\u2139' + presentation;
+export const PauseSymbol = '\u23f8' + presentation;
+export const PlayPauseSymbol = '\u23ef' + presentation;
+export const PlaySymbol = '\u23f5' + presentation;
+export const RecordSymbol = '\u23fa' + presentation;
+export const RefreshSymbol = '\u1f504' + presentation;
+export const ReloadSymbol = '\u1f503' + presentation;
+export const RepeatOnceSymbol = '\u1f502' + presentation;
+export const RepeatSymbol = '\u1f501' + presentation;
+export const ReverseSymbol = '\u23f4' + presentation;
+export const ShuffleSymbol = '\u1f500' + presentation;
+export const StopSymbol = '\u23f9' + presentation;
+export const ToEndSymbol = '\u23ed' + presentation;
+export const ToStartSymbol = '\u23ee' + presentation;
+
 type RichText = { value: string, fontSize: number, fontFamily: string };
 
 export class Media {
@@ -43,14 +63,14 @@ export class Audio extends Media {
 		controlsSection.style.top = (test) ? '14px' : '22px'; // '25px';
 		controlsSection.style.left = (test) ? '35px': '35px';
 
-		const playIcon = '▶️';
-		const pauseIcon = '⏸';
+		const playIcon = PlaySymbol; // '▶️'; // '▶︎'
+		const pauseIcon = PauseSymbol; // '⏸️'; // '⏸';
 		// const playPauseIcon = '⏯';
-		const rewindIcon = '⏮';
-		const backIcon = '⏪';
-		const forwardIcon = '⏩';
-		const endIcon = '⏭';
-		const stopIcon = '⏹';
+		const rewindIcon = ToStartSymbol; // '⏮️'; // '⏮';
+		const backIcon = FastBackSymbol; // '⏪'; // 
+		const forwardIcon = FastForwardSymbol; // = '⏩'; // 
+		const endIcon = ToEndSymbol; // '⏭️'; // '⏭';
+		const stopIcon = StopSymbol;  '⏹️'; // '⏹';
 		// const locationIcon = '\u2316'; // 🔆 \u2316 📌 🔖
 
 						//TEST

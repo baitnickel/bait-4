@@ -10,6 +10,7 @@ import { Park } from './lib/parks.js';
 import { Instrument, Chord, SPN } from './lib/fakesheet.js';
 import * as A from './lib/play-audio.js';
 import * as G from './lib/graphics.js';
+import * as Media from './lib/media.js';
 
 type TestFunction = (output: HTMLDivElement) => void;
 type Tester = { name: string; function: TestFunction };
@@ -238,9 +239,30 @@ function testButtonLabels(testOutput: HTMLDivElement) {
 		testOutput.append(button);
 	}
 	const paragraph = document.createElement('p');
-	paragraph.style.fontSize = '80px';
-	paragraph.style.fontFamily = 'sans-serif';
-	paragraph.textContent = '▶️⏸';
+	paragraph.style.fontSize = '20px';
+	paragraph.style.fontFamily = 'monospace'; // 'sans-serif';
+	// paragraph.textContent = '▶︎ ⏸ ◼︎ ⏮ ⏭ ▶️ ⏸️ ⏹️ ⏮️ ⏪️ ⏩️ ⏭️';
+
+	const lines: string[] = [];
+	lines.push(`${Media.PlaySymbol} Play`);
+	lines.push(`${Media.PauseSymbol} Pause`);
+	lines.push(`${Media.PlayPauseSymbol} PlayPause`);
+	lines.push(`${Media.ReverseSymbol} Reverse`);
+	lines.push(`${Media.StopSymbol} Stop`);
+	lines.push(`${Media.FastBackSymbol} FastBack`);
+	lines.push(`${Media.FastForwardSymbol} FastForward`);
+	lines.push(`${Media.ToStartSymbol} ToStart`);
+	lines.push(`${Media.ToEndSymbol} ToEnd`);
+	lines.push(`${Media.RecordSymbol} Record`);
+	lines.push(`${Media.EjectSymbol} Eject`);
+	lines.push(`${Media.InformationSymbol} Information`);
+	lines.push(`${Media.ShuffleSymbol} Shuffle`);
+	lines.push(`${Media.RepeatSymbol} Repeat`);
+	lines.push(`${Media.RepeatOnceSymbol} RepeatOnce`);
+	lines.push(`${Media.ReloadSymbol} Reload`);
+	lines.push(`${Media.RefreshSymbol} Refresh`);
+	paragraph.innerHTML = lines.join('<br>');
+
 	testOutput.append(paragraph);
 }
 

@@ -8,9 +8,9 @@
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-const presentation = '\ufe0e' /** Text: '\ufe0e' Emoji: '\ufe0f' */
+const presentation = '\ufe0e' /** Text: '\ufe0e', Emoji: '\ufe0f' */
 export const EjectSymbol = '\u23cf' + presentation;
-export const FastBackSymbol = '\u23ea' + presentation;
+export const FastBackwardSymbol = '\u23ea' + presentation;
 export const FastForwardSymbol = '\u23e9' + presentation;
 export const InformationSymbol = '\u2139' + presentation;
 export const PauseSymbol = '\u23f8' + presentation;
@@ -45,7 +45,7 @@ export class Media {
 	}
 }
 
-export class Audio extends Media {
+export class AudioMedia extends Media {
 	element: HTMLAudioElement;
 	skip: number;
 	panel: HTMLDivElement;
@@ -65,9 +65,9 @@ export class Audio extends Media {
 
 		const playIcon = PlaySymbol; // '▶️'; // '▶︎'
 		const pauseIcon = PauseSymbol; // '⏸️'; // '⏸';
-		// const playPauseIcon = '⏯';
+		// const playPauseIcon = PlayPauseSymbol; // '⏯';
 		const rewindIcon = ToStartSymbol; // '⏮️'; // '⏮';
-		const backIcon = FastBackSymbol; // '⏪'; // 
+		const backIcon = FastBackwardSymbol; // '⏪'; // 
 		const forwardIcon = FastForwardSymbol; // = '⏩'; // 
 		const endIcon = ToEndSymbol; // '⏭️'; // '⏭';
 		const stopIcon = StopSymbol;  '⏹️'; // '⏹';
@@ -324,6 +324,20 @@ export class Audio extends Media {
 		}
 		return newCurrentTime;
 	}
+}
+
+export function audioDuration(uri: string) {
+	return new Promise<number>((resolve) => {
+		const audio = new Audio();
+		audio.preload = 'metadata';
+		audio.src = uri;
+		audio.onloadedmetadata = () => {
+			const duration = Math.round(audio.duration);
+			audio.remove();
+			resolve(duration);
+		}
+		audio.onerror = () => resolve(0);
+	});
 }
 
 /**

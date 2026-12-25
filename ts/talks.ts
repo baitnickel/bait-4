@@ -13,6 +13,8 @@ import * as Media from './lib/media.js';
  * update the in-memory value.
  */
 
+const MediaFolder = '../media/audio/watts';
+
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
 	window.alert(`Cannot connect to: ${PAGE.backend}`);
@@ -25,8 +27,17 @@ if (!TalkRecords) {
 	window.history.back();
 }
 
+/**
+ * Check for Talks that have no duration. If any are found:
+ * - determine the duration of each Talk
+ * - call an API to update the durations map on the backend
+ * - update the entries in TalkRecords
+ */
+const TalkRecordsWithoutDurations = TalkRecords!.filter((talk) => talk.duration == 0);
+if (TalkRecordsWithoutDurations.length) await setDurations(TalkRecords!, TalkRecordsWithoutDurations);
+else console.log('no Talks missing duration');
+
 const TEST = (PAGE.parameters.has('test'));
-const MediaFolder = '../media/audio/watts';
 const Records = TalkRecords!;
 
 // for Records with zero duration, call API to run in background
@@ -399,7 +410,7 @@ function audioSection(record: T.TalkRecord) {
 	const audio = document.createElement('div');
 	if (record.extension) {
 		/** add Audio controls element */
-		const audioObject = new Media.Audio('' , TEST);
+		const audioObject = new Media.AudioMedia('' , TEST);
 		audioObject.element.src = `${MediaFolder}/${record.title}${record.extension}`;
 		audioObject.element.load();
 		audio.append(audioObject.element);
@@ -502,19 +513,22 @@ function notesSection(record: T.TalkRecord) {
 	return notes;
 }
 
-// not yet supported
-// async function refreshTimes(dataFilePath: string, records: T.TalkRecord[]) {
-	/*
-		Must loop over file names + extensions from `records`,
-		and for each one create an array of strings consisting of
-		name+extenstion and duration seconds,
-		separated by a delimiter (such as '\t').
-		Use the PlayAudio.LoadAudioData function as demonstated in the home module,
-		function testTalkTime.
-		Then call an API passing the array of strings.
-		The API will (over)write a text file representing the array.
-		The text file can be read by the module that builds the AudioDataset.
-		Ideally, we should only *update* the text file for *new* files ...
-		... if file was JSON, we could include an element for "last update".
-	*/
-// }
+/**
+ * Given `TalkRecords` and `TalkRecordsWithoutDurations`, get the missing
+ * durations, call an API to set the backend durations data, and update the
+ * durations in TalkRecords.
+ */
+async function setDurations(TalkRecords: T.TalkRecord[], TalkRecordsWithoutDurations: T.TalkRecord[]) {
+	for (const record of TalkRecordsWithoutDurations) {
+		// 	"turning-heads-or-turning-on": 3120,
+		const uri = `${MediaFolder}/${record.title}${record.extension}`
+		const duration = await Media.audioDuration(uri);
+		console.log(`would update duration data for ${uri} = ${duration}`);
+		/** update the dynamic TalkRecord.duration */
+		const index = TalkRecords.findIndex((element) => element.title == record.title && element.extension == record.extension)
+		TalkRecords[index].duration = duration;
+		console.log(`index ${index}: ${TalkRecords[index].title}${TalkRecords[index].extension}`);
+		// collect array of talkKey+duration to be passed to API asynchronously below (no need to wait for it)
+	}
+	// pass array of talkKey+duration to API to updated entries in durations data map
+}

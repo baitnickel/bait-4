@@ -220,7 +220,7 @@ function testButtonLabels(testOutput) {
     lines.push(`${Media.PlayPauseSymbol} PlayPause`);
     lines.push(`${Media.ReverseSymbol} Reverse`);
     lines.push(`${Media.StopSymbol} Stop`);
-    lines.push(`${Media.FastBackSymbol} FastBack`);
+    lines.push(`${Media.FastBackwardSymbol} FastBack`);
     lines.push(`${Media.FastForwardSymbol} FastForward`);
     lines.push(`${Media.ToStartSymbol} ToStart`);
     lines.push(`${Media.ToEndSymbol} ToEnd`);
@@ -544,7 +544,7 @@ async function testTalkTimes(testOutput) {
         for (const audioFile of audioFiles) {
             if (!T.IsAudioFile(audioFile.base))
                 continue;
-            const duration = await A.AudioDuration(`${MediaFolder}/${audioFile.base}`);
+            const duration = await Media.audioDuration(`${MediaFolder}/${audioFile.base}`);
             mediaDurations.push({ fileName: audioFile.name, seconds: Math.round(duration) });
             counter += 1;
             if (counter % limit == 0)

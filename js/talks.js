@@ -17,23 +17,19 @@ if (!PAGE.backendAvailable) {
     window.alert(`Cannot connect to: ${PAGE.backend}`);
     window.history.back();
 }
-console.log('v26.09.06');
+console.log('talks: v26.12.26');
 const TalkRecords = await Fetch.api(`${PAGE.backend}/media/talks`);
 if (!TalkRecords) {
     window.alert(`TalkRecords array is empty!`);
     window.history.back();
 }
 /**
- * Check for Talks that have no duration. If any are found:
- * - determine the duration of each Talk
- * - call an API to update the durations map on the backend
- * - update the entries in TalkRecords
+ * Check for Talks that have no duration. If any are found, determine the
+ * durations and set them in both TalkRecords and in the backend data via API.
  */
 const TalkRecordsWithoutDurations = TalkRecords.filter((talk) => talk.duration == 0);
 if (TalkRecordsWithoutDurations.length)
     await setDurations(TalkRecords, TalkRecordsWithoutDurations);
-else
-    console.log('no Talks missing duration');
 const TEST = (PAGE.parameters.has('test'));
 const Records = TalkRecords;
 // for Records with zero duration, call API to run in background
@@ -508,21 +504,26 @@ function notesSection(record) {
     return notes;
 }
 /**
- * Given `TalkRecords` and `TalkRecordsWithoutDurations`, get the missing
- * durations, call an API to set the backend durations data, and update the
- * durations in TalkRecords.
+ * Given `TalkRecords` and `TalkRecordsWithoutDurations`, determine the missing
+ * durations, update the durations in TalkRecords, and call an API to set the
+ * backend durations data.
  */
 async function setDurations(TalkRecords, TalkRecordsWithoutDurations) {
+    const mediaDurations = [];
     for (const record of TalkRecordsWithoutDurations) {
         // 	"turning-heads-or-turning-on": 3120,
         const uri = `${MediaFolder}/${record.title}${record.extension}`;
         const duration = await Media.audioDuration(uri);
-        console.log(`would update duration data for ${uri} = ${duration}`);
+        console.log(`setting duration for ${record.title}${record.extension} to: ${duration} ...`);
         /** update the dynamic TalkRecord.duration */
         const index = TalkRecords.findIndex((element) => element.title == record.title && element.extension == record.extension);
         TalkRecords[index].duration = duration;
-        console.log(`index ${index}: ${TalkRecords[index].title}${TalkRecords[index].extension}`);
-        // collect array of talkKey+duration to be passed to API asynchronously below (no need to wait for it)
+        /** save fileNames and durations to be passed to API below */
+        mediaDurations.push({ fileName: record.title, seconds: duration });
     }
-    // pass array of talkKey+duration to API to updated entries in durations data map
+    /** call API to set backend duration data */
+    const results = await Fetch.api(`${PAGE.backend}/media/audio/durations`, mediaDurations);
+    if (results)
+        for (const result of results)
+            console.log(result);
 }

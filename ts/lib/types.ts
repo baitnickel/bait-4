@@ -346,10 +346,10 @@ export type ThreadPassage = {
 	text: string;
 }
 
-/** for `/media/durations` API */
+/** for `/media/audio/durations` API */
 export type MediaDuration = {
-	fileName: string,
-	seconds: number
+	fileName: string, /** typically file name without extension */
+	seconds: number,
 };
 
 /** for `/media/talks` API */

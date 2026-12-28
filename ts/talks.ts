@@ -462,12 +462,15 @@ function summarySection(record: T.TalkRecord) {
 	summary.style.fontSize = '.9rem';
 	summary.style.color = '#600';
 	const summaryLines: string[] = [];
-	if (record.type) summaryLines.push(record.type.toUpperCase());
-	if (record.performers) summaryLines.push(`\xa0 with: ${record.performers}`);
+	if (record.type && record.performers) summaryLines.push(`${record.type.toUpperCase()} - with ${record.performers}`);
+	else if (record.type) summaryLines.push(record.type.toUpperCase());
+	else if (record.performers) summaryLines.push(`with ${record.performers}`);
 	const categories = (record.categories.length) ? record.categories.join(' > ') : '';
 	if (categories) summaryLines.push(categories);
-	if (record.begins) summaryLines.push(addEllipsis(record.begins));
-	if (record.ends) summaryLines.push(addEllipsis(record.ends, false));
+	if (record.begins || record.ends) summaryLines.push(''); /** spacing line */
+	if (record.begins && record.ends) summaryLines.push(`${addEllipsis(record.begins).trim()} ${record.ends.trim()}`);
+	else if (record.begins) summaryLines.push(addEllipsis(record.begins));
+	else if (record.ends) summaryLines.push(addEllipsis(record.ends, false));
 	summaryLines.push('___');
 	const highlightedSummaryLines = highlightKeywords(summaryLines, Keywords);
 	const markedUpSummary = Markup(highlightedSummaryLines);

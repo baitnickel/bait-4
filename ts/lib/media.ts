@@ -61,7 +61,7 @@ export class AudioMedia extends Media {
 		const controlsSection = document.createElement('div');
 		controlsSection.style.position = 'absolute';
 		controlsSection.style.top = (test) ? '14px' : '22px'; // '25px';
-		controlsSection.style.left = (test) ? '35px': '35px';
+		controlsSection.style.left = (test) ? '35px': '58px'; // '35px';
 
 		const playIcon = PlaySymbol; // '▶️'; // '▶︎'
 		const pauseIcon = PauseSymbol; // '⏸️'; // '⏸';
@@ -246,6 +246,7 @@ export class AudioMedia extends Media {
 		const barBorderRadius = '20px';
 		const pointer = 'pointer';
 		const controlFontSize = '18px'; // '14pt';
+		const controlColor = 'rgb(90,90,90)';
 		const controlBackground = 'none';
 		const controlPaddingLeft = '16px'; // 1rem
 
@@ -287,6 +288,7 @@ export class AudioMedia extends Media {
 			/** Style controls and load them into the controlsSection */
 			for (const element of [rewind, back, playPause, forward, end, stop]) {
 				element.style.fontSize = (element === playPause) ? '28px' : controlFontSize;
+				element.style.color = controlColor;
 				element.style.background = controlBackground;
 				element.style.paddingLeft = controlPaddingLeft;
 				element.style.cursor = pointer;

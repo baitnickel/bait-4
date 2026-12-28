@@ -11,28 +11,26 @@ import * as Media from './lib/media.js';
  * On changes, call an API to update the JSON value and upon update confirmation
  * update the in-memory value.
  */
-const MediaFolder = '../media/audio/watts';
+console.log('talks: v26.12.26');
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
     window.alert(`Cannot connect to: ${PAGE.backend}`);
     window.history.back();
 }
-console.log('talks: v26.12.26');
+const TEST = (PAGE.parameters.has('test'));
+if (TEST)
+    console.log('running in TEST mode');
+const MediaFolder = '../media/audio/watts'; // query should specify whose talks we want (watts being the default)
 const TalkRecords = await Fetch.api(`${PAGE.backend}/media/talks`);
-if (!TalkRecords) {
+if (TalkRecords === null || TalkRecords.length == 0) {
     window.alert(`TalkRecords array is empty!`);
     window.history.back();
 }
-/**
- * Check for Talks that have no duration. If any are found, determine the
- * durations and set them in both TalkRecords and in the backend data via API.
- */
+/** resolve missing durations */
 const TalkRecordsWithoutDurations = TalkRecords.filter((talk) => talk.duration == 0);
 if (TalkRecordsWithoutDurations.length)
     await setDurations(TalkRecords, TalkRecordsWithoutDurations);
-const TEST = (PAGE.parameters.has('test'));
 const Records = TalkRecords;
-// for Records with zero duration, call API to run in background
 let Keywords = new Set();
 let LogicalAnd = false;
 const WordSegments = /\b(\w+)['’]?(\w+)?\b/g; /** words, including contractions */
@@ -50,7 +48,6 @@ export function render() {
     PAGE.setTitle('Talks Dataset');
     PAGE.header.append(SelectionElement);
     PAGE.content.append(ListElement);
-    console.log(`Testing? ${TEST}`);
     sortTalks();
     listTalks(ListElement, Keywords, LogicalAnd);
 }
@@ -511,19 +508,26 @@ function notesSection(record) {
 async function setDurations(TalkRecords, TalkRecordsWithoutDurations) {
     const mediaDurations = [];
     for (const record of TalkRecordsWithoutDurations) {
-        // 	"turning-heads-or-turning-on": 3120,
+        if (!record.extension) {
+            console.log(`no audio file found for: ${record.title}`);
+            continue;
+        }
+        /** determine the audio duration */
         const uri = `${MediaFolder}/${record.title}${record.extension}`;
         const duration = await Media.audioDuration(uri);
         console.log(`setting duration for ${record.title}${record.extension} to: ${duration} ...`);
         /** update the dynamic TalkRecord.duration */
         const index = TalkRecords.findIndex((element) => element.title == record.title && element.extension == record.extension);
-        TalkRecords[index].duration = duration;
+        if (index >= 0)
+            TalkRecords[index].duration = duration;
         /** save fileNames and durations to be passed to API below */
         mediaDurations.push({ fileName: record.title, seconds: duration });
     }
     /** call API to set backend duration data */
-    const results = await Fetch.api(`${PAGE.backend}/media/audio/durations`, mediaDurations);
-    if (results)
-        for (const result of results)
-            console.log(result);
+    if (mediaDurations.length) {
+        const results = await Fetch.api(`${PAGE.backend}/media/audio/durations`, mediaDurations);
+        if (results)
+            for (const result of results)
+                console.log(result);
+    }
 }

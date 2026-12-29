@@ -401,7 +401,7 @@ function audioSection(record: T.TalkRecord) {
 	const audio = document.createElement('div');
 	if (record.extension) {
 		/** add Audio controls element */
-		const audioObject = new Media.AudioMedia('' , TEST);
+		const audioObject = new Media.AudioMedia('');
 		audioObject.element.src = `${MediaFolder}/${record.title}${record.extension}`;
 		audioObject.element.load();
 		audio.append(audioObject.element);

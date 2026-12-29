@@ -6,8 +6,6 @@
  * shuffled...).
  */
 
-const SVG = 'http://www.w3.org/2000/svg';
-
 const presentation = '\ufe0e' /** Text: '\ufe0e', Emoji: '\ufe0f' */
 export const EjectSymbol = '\u23cf' + presentation;
 export const FastBackwardSymbol = '\u23ea' + presentation;
@@ -50,7 +48,7 @@ export class AudioMedia extends Media {
 	skip: number;
 	panel: HTMLDivElement;
 
-	constructor(id = '', test = false) {
+	constructor(id = '') {
 		const element = document.createElement('audio');
 		super(element, id);
 		this.element = element;
@@ -60,39 +58,19 @@ export class AudioMedia extends Media {
 		/** define internal section to hold controls (Play, Pause, etc.) */
 		const controlsSection = document.createElement('div');
 		controlsSection.style.position = 'absolute';
-		controlsSection.style.top = (test) ? '14px' : '22px'; // '25px';
-		controlsSection.style.left = (test) ? '35px': '58px'; // '35px';
+		controlsSection.style.top = '22px';
+		controlsSection.style.left = '58px';
+		// controlsSection.style.top = (test) ? '14px' : '22px'; // '25px';
+		// controlsSection.style.left = (test) ? '35px': '58px'; // '35px';
 
-		const playIcon = PlaySymbol; // '▶️'; // '▶︎'
-		const pauseIcon = PauseSymbol; // '⏸️'; // '⏸';
-		// const playPauseIcon = PlayPauseSymbol; // '⏯';
-		const rewindIcon = ToStartSymbol; // '⏮️'; // '⏮';
-		const backIcon = FastBackwardSymbol; // '⏪'; // 
-		const forwardIcon = FastForwardSymbol; // = '⏩'; // 
-		const endIcon = ToEndSymbol; // '⏭️'; // '⏭';
-		const stopIcon = StopSymbol;  '⏹️'; // '⏹';
-		// const locationIcon = '\u2316'; // 🔆 \u2316 📌 🔖
-
-						//TEST
-							const svgImageNames = ['play-skip-back', 'play-back', 'play', 'pause', 'play-forward', 'play-skip-forward', 'stop'];
-							const svgImages: HTMLImageElement[] = [];
-							const svgButtons: HTMLButtonElement[] = [];
-							for (let i = 0; i < svgImageNames.length; i += 1) {
-								const label = svgImageNames[i];
-								const svgImage = document.createElement('img');
-								// svgImage.style.color = '#0f0'; // how to set color??
-								// svgImage.setAttribute('fill', '#f00'); // how to set color??
-								svgImage.setAttribute('src', `images/icons/${label}-gray-circle-outline.svg`);
-								svgImage.width = (label == 'play' || label == 'pause') ? 44 : 32; // a width seems to be required?
-								svgImages.push(svgImage);
-								const button = document.createElement('button');
-								button.style.padding = '4px';
-								button.style.border = 'none'; //'1px solid gray';
-								button.style.backgroundColor = 'transparent';
-								button.append(svgImage);
-								svgButtons.push(button);
-							}
-						//EOT
+		const playIcon = PlaySymbol;
+		const pauseIcon = PauseSymbol;
+		// const playPauseIcon = PlayPauseSymbol;
+		const rewindIcon = ToStartSymbol;
+		const backIcon = FastBackwardSymbol;
+		const forwardIcon = FastForwardSymbol;
+		const endIcon = ToEndSymbol;
+		const stopIcon = StopSymbol;
 
 		/** these are the elements that will be placed into this.panel (the controlsSection) */
 		const playPause = document.createElement('span');
@@ -101,51 +79,6 @@ export class AudioMedia extends Media {
 		const forward = document.createElement('span');
 		const end = document.createElement('span');
 		const stop = document.createElement('span');
-
-						//TEST
-							const playButton = svgButtons[svgImageNames.indexOf('play')];
-							playButton.addEventListener('click', () => {
-								if (this.element.paused) {
-									playButton.innerHTML = '';
-									playButton.append(svgImages[svgImageNames.indexOf('pause')]);
-									this.element.play();
-								}
-								else {
-									playButton.innerHTML = '';
-									playButton.append(svgImages[svgImageNames.indexOf('play')]);
-									this.element.pause();
-								}
-							});
-							// const pauseButton = svgButtons[svgImages.indexOf('pause')];
-							const rewindButton = svgButtons[svgImageNames.indexOf('play-skip-back')];
-							const backButton = svgButtons[svgImageNames.indexOf('play-back')];
-							const forwardButton = svgButtons[svgImageNames.indexOf('play-forward')];
-							const endButton = svgButtons[svgImageNames.indexOf('play-skip-forward')];
-							const stopButton = svgButtons[svgImageNames.indexOf('stop')];
-							rewindButton.addEventListener('click', () => {
-								this.element.currentTime = this.newCurrentTime(0);
-							});
-
-							backButton.addEventListener('click', () => {
-								this.element.currentTime = this.newCurrentTime(this.skip);
-							});
-
-							forwardButton.addEventListener('click', () => {
-								this.element.currentTime = this.newCurrentTime(this.skip, false);
-							});
-
-							endButton.addEventListener('click', () => {
-								this.element.currentTime = this.newCurrentTime(0, false);
-							});
-
-							stopButton.addEventListener('click', () => {
-								if (!this.element.paused) this.element.pause();
-								this.element.currentTime = 0;
-								// playPause.textContent = playIcon;
-								playButton.innerHTML = '';
-								playButton.append(svgImages[svgImageNames.indexOf('play')]);
-							});
-						//EOT
 
 		const progressBar = document.createElement('div');
 		const progressBarFill = document.createElement('div');
@@ -163,9 +96,6 @@ export class AudioMedia extends Media {
 		duration.textContent = formatTime(0);
 
 		/** Event Handling */
-		// time.addEventListener('click', () => {
-		// 	navigator.clipboard.writeText(formatTime(this.element.currentTime));
-		// });
 
 		playPause.addEventListener('click', () => {
 			if (this.element.paused) {
@@ -227,7 +157,7 @@ export class AudioMedia extends Media {
 
 		/** Styling */
 		this.panel.style.position = 'relative';
-		this.panel.style.height = (test) ? '44px' :'38px';
+		this.panel.style.height = '38px';
 		this.panel.style.width = '295px';
 		this.panel.style.backgroundColor = 'rgb(210,227,247)';
 		this.panel.style.border = '1px solid rgb(0,0,255)';
@@ -284,27 +214,15 @@ export class AudioMedia extends Media {
 		progressBarOverlay.style.opacity = '0';
 		progressBarOverlay.style.cursor = pointer;
 
-		if (!test) {
-			/** Style controls and load them into the controlsSection */
-			for (const element of [rewind, back, playPause, forward, end, stop]) {
-				element.style.fontSize = (element === playPause) ? '28px' : controlFontSize;
-				element.style.color = controlColor;
-				element.style.background = controlBackground;
-				element.style.paddingLeft = controlPaddingLeft;
-				element.style.cursor = pointer;
-				controlsSection.append(element);
-			}
+		/** Style controls and load them into the controlsSection */
+		for (const element of [rewind, back, playPause, forward, end, stop]) {
+			element.style.fontSize = (element === playPause) ? '28px' : controlFontSize;
+			element.style.color = controlColor;
+			element.style.background = controlBackground;
+			element.style.paddingLeft = controlPaddingLeft;
+			element.style.cursor = pointer;
+			controlsSection.append(element);
 		}
-							else {
-								/** Style controls and load them into the controlsSection */
-								for (const element of [rewindButton, backButton, playButton, forwardButton, endButton, stopButton]) {
-									element.style.border = 'none';
-									// element.style.color = 'rgb(150,150,150)';
-									element.style.backgroundColor = 'transparent';
-									element.style.cursor = pointer;
-									controlsSection.append(element);
-								}
-							}
 
 		/** Load all elements into this.panel */
 		for (const element of [time, progressBar, progressBarFill, progressBarOverlay, duration, controlsSection]) {
@@ -360,23 +278,3 @@ export function formatTime(seconds: number, show0 = true) {
 	}
 	return formattedTime;
 }
-
-function svgText(text: RichText) {
-	// let svg = document.createElementNS(SVG, 'svg');
-	// svg.setAttribute('x', coordinates.x.toString());
-	// svg.setAttribute('y', coordinates.y.toString());
-	// svg.setAttribute('width', coordinates.width.toString());
-	// svg.setAttribute('height', coordinates.height.toString());
-
-	let svgText = document.createElementNS(SVG, 'text');
-	// svgText.setAttribute('x', Math.round(coordinates.width * .5).toString());
-	// svgText.setAttribute('y', Math.round(coordinates.height * .7).toString());
-	svgText.setAttribute('text-anchor', 'middle');
-	svgText.setAttribute('font-family', text.fontFamily);
-	svgText.setAttribute('font-size', text.fontSize.toString());
-	// svgText.innerHTML = PrettyChord(text.value);
-	// svg.appendChild(svgText);
-
-	return svgText;
-}
-

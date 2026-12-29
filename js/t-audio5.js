@@ -4,7 +4,7 @@ const PAGE = new Page();
 let AudioFile = `../media/audio/watts/guided meditation.m4a`;
 export function render() {
     PAGE.setTitle('Test Media.Audio', 1);
-    const audio = new Media.AudioMedia('', true);
+    const audio = new Media.AudioMedia('');
     audio.element.src = AudioFile;
     audio.element.load();
     audio.skip = 15;

@@ -2,7 +2,7 @@ import { Page } from './lib/page.js';
 import * as T from './lib/types.js';
 import * as Fetch from './lib/fetch.js';
 import { Markup, MarkupLine } from './lib/markup.js';
-import * as Media from './lib/play-media.js';
+import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
 
 const PAGE = new Page();
@@ -34,20 +34,20 @@ const MediaFolders = '../media/audio';
 
 let Selection: Options = { playlists: [], start: 0, log: false };
 let Dialog: W.Dialog;
-let Playlists: Media.Playlist[];
-let PlaylistTracks: Media.PlaylistTrack[];
-let PlaylistMap: Map<string, Media.Playlist>; // = Media.PlaylistMap(Playlists);
-let TrackMap: Map<string, Media.Track>; // = Media.TrackMap(Playlists);
+let Playlists: T.Playlist[];
+let PlaylistTracks: T.PlaylistTrack[];
+let PlaylistMap: Map<string, T.Playlist>; // = T.PlaylistMap(Playlists);
+let TrackMap: Map<string, T.Track>; // = Media.TrackMap(Playlists);
 
 // we need to write path/folder/track.file and index number into a log file
 // and support restarting from that index
 
 async function getPlaylist(indexFile: string) {
-	const playlist = await Fetch.json<Media.Playlist>(indexFile);
+	const playlist = await Fetch.json<T.Playlist>(indexFile);
 	return playlist;
 }
 async function getPlaylists(selection: Options) {
-	const playlists: Media.Playlist[] = [];
+	const playlists: T.Playlist[] = [];
 	for (const playlistFolder of selection.playlists) {
 		const indexFile = `${MediaFolders}/${playlistFolder}/_index.json`;
 		const playlist = await getPlaylist(indexFile);
@@ -74,7 +74,7 @@ ControlsBlock.append(MainAudioElement);
 let CurrentFolder = '';
 let CurrentPlaylistTrack = 0; // Selection.start;
 let PlaylistOffset = 0;
-let SequencedTracks: Media.Track[] = [];
+let SequencedTracks: T.Track[] = [];
 
 export function render() {
 	PAGE.setTitle('Audio Playlist Console');
@@ -127,7 +127,7 @@ document.addEventListener(Media.PlaylistEnded, () => {
 	Dialog.element.showModal();
 });
 
-function refreshInfo(playlist: Media.Playlist, tracks: Media.Track[], newPlaylist: boolean, currentTrack: number, offset: number) {
+function refreshInfo(playlist: T.Playlist, tracks: T.Track[], newPlaylist: boolean, currentTrack: number, offset: number) {
 	/** set PlaylistInfo */
 	if (newPlaylist) {
 		const noteLines: string[] = [];

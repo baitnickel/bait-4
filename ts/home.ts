@@ -8,7 +8,7 @@ import * as W from './lib/widgets.js';
 import { Time } from './lib/time.js';
 import { Park } from './lib/parks.js';
 import { Instrument, Chord, SPN } from './lib/fakesheet.js';
-import * as A from './lib/play-audio.js';
+import * as PlayAudio from './lib/play-audio.js';
 import * as G from './lib/graphics.js';
 import * as Media from './lib/media.js';
 
@@ -572,7 +572,7 @@ function testAudio(testOutput: HTMLDivElement) {
 	testOutput.append(audio);
 	
 	output.push('call Play...');
-	A.Play(audio, uri, false);
+	PlayAudio.Play(audio, uri, false);
 	output.push('...Play completed');
 
 	// const uris = [`${folder}/A Minor.m4a`];

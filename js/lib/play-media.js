@@ -2,12 +2,35 @@
  * Utilities for handling audio, video, image media.
  */
 /** define events */
-export const PlaylistLoaded = 'bait:playlist-started';
-export const TrackPlaying = 'bait:track-started';
-export const PlaylistEnded = 'bait:playlist-ended';
+export const PlaylistLoaded = 'bait:playlist-started'; // used in wedding.ts
+export const TrackPlaying = 'bait:track-started'; // used in wedding.ts
+export const PlaylistEnded = 'bait:playlist-ended'; // used in wedding.ts
+// types moved to types.ts
+// /** define types for the JSON data */
+// export type Track = { // used in wedding.ts
+// 	file: string;
+// 	title: string;
+// 	performers: string[];
+// 	composers: string[];
+// 	date: string;
+// 	notes: string;
+// };
+// export type Playlist = { // used in wedding.ts
+// 	folder: string,
+// 	title: string,
+// 	image: string,
+// 	notes: string,
+// 	sequence: string[],
+// 	tracks: Track[],
+// };
+// /** a flattened object, merged Playlists */
+// export type PlaylistTrack = { // used in wedding.ts
+// 	folder: string,
+// 	file: string, /** file names (URLs) cannot contain the hash (#) character! */
+// };
 /**
- * Given an array of Playlist Objects (which may be an array with a single
- * Playlist object), return an array of PlaylistTracks, flattened Tracks that
+ * Given an array of T.Playlist Objects (which may be an array with a single
+ * T.Playlist object), return an array of PlaylistTracks, flattened Tracks that
  * can be combined and played in sequence.
  */
 export function PlaylistTracks(playlists) {
@@ -27,18 +50,18 @@ export function PlaylistTracks(playlists) {
  */
 export function TrackMapKey(folder, file) {
     /**
-     * Note: we initially tried to use a PlaylistTrack object as the TrackMap
+     * Note: we initially tried to use a T.PlaylistTrack object as the TrackMap
      * key, but found that it was error-prone when trying to do map.get(key).
      */
     return `${folder.toLowerCase()}/${file.toLowerCase()}`;
 }
 /**
- * Playlist.sequence contains an array of audio file names to be played, whereas
- * Playlist.tracks contains an array of Track objects holding information about
- * the tracks. Not every sequenced file has a corresponding Track object. Here,
- * we will create a pseudo Track object for each file that is not included in
- * Playlist.tracks, to ensure that every sequenced track has at least a minimal
- * Track object.
+ * T.Playlist.sequence contains an array of audio file names to be played, whereas
+ * T.Playlist.tracks contains an array of T.Track objects holding information about
+ * the tracks. Not every sequenced file has a corresponding T.Track object. Here,
+ * we will create a pseudo T.Track object for each file that is not included in
+ * T.Playlist.tracks, to ensure that every sequenced track has at least a minimal
+ * T.Track object.
  */
 export function SequencedTracks(playlist) {
     const sequencedTracks = [];
@@ -59,7 +82,7 @@ export function SequencedTracks(playlist) {
     return sequencedTracks;
 }
 /**
- * Given a `fileName`, derive and return a Track.title.
+ * Given a `fileName`, derive and return a T.Track.title.
  */
 function fileTitle(fileName) {
     let fileTitle = fileName;
@@ -67,7 +90,7 @@ function fileTitle(fileName) {
     return fileTitle;
 }
 /**
- * Given an array of `playlists`, return a map of Playlist objects keyed by
+ * Given an array of `playlists`, return a map of T.Playlist objects keyed by
  * lowercase folder.
  */
 export function PlaylistMap(playlists) {
@@ -79,7 +102,7 @@ export function PlaylistMap(playlists) {
     return map;
 }
 /**
- * Given an array of `playlists`, return a map of sequenced Track objects keyed
+ * Given an array of `playlists`, return a map of sequenced T.Track objects keyed
  * by TrackMapKey.
  */
 export function TrackMap(playlists) {
@@ -95,8 +118,8 @@ export function TrackMap(playlists) {
     return map;
 }
 /**
- * Given an `audioElement`, a `path` under which Playlist folders can be found,
- * and an array of `playlistTracks` (one or more Playlist objects), load and
+ * Given an `audioElement`, a `path` under which T.Playlist folders can be found,
+ * and an array of `playlistTracks` (one or more T.Playlist objects), load and
  * play each of the audio files in sequence.
  *
  * By default, the playlist starts with track 0, but a different starting track
@@ -104,7 +127,8 @@ export function TrackMap(playlists) {
  * When the optional `loop` parameter is set to 'true', the entire playlist will
  * be repeated endlessly (or until the user refreshes their page).
  */
-export function RunPlaylists(audioElement, path, playlistTracks, start = 0, loop = false) {
+export function RunPlaylists(// used in wedding.ts
+audioElement, path, playlistTracks, start = 0, loop = false) {
     const playlistLoaded = new Event(PlaylistLoaded);
     const trackPlaying = new Event(TrackPlaying);
     const playlistEnded = new Event(PlaylistEnded);

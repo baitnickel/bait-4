@@ -1,7 +1,7 @@
 import { Page } from './lib/page.js';
 import * as Fetch from './lib/fetch.js';
 import { Markup } from './lib/markup.js';
-import * as Media from './lib/play-media.js';
+import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
@@ -27,7 +27,7 @@ const EligiblePlaylists = (apiResult !== null) ? apiResult : [];
 console.log(EligiblePlaylists);
 /**
  * Given a playlist directory name (name only, not path) fetch its IndexFile and
- * create and return a Media.Playlist object.
+ * create and return a T.Playlist object.
  */
 async function getPlaylist(folderName) {
     const indexFile = `${AudioMediaRoot}/${folderName}/${IndexFile}`;

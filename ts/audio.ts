@@ -2,7 +2,7 @@ import { Page } from './lib/page.js';
 import * as T from './lib/types.js';
 import * as Fetch from './lib/fetch.js';
 import { Markup, MarkupLine } from './lib/markup.js';
-import * as Media from './lib/play-media.js';
+import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
 
 const PAGE = new Page();
@@ -23,10 +23,10 @@ const IndexFile = '_index.json';
 
 let Selection: Options = { playlist: '', start: 0, log: false };
 let Dialog: W.Dialog;
-let Playlist: Media.Playlist;
-let PlaylistTracks: Media.PlaylistTrack[];
-let PlaylistMap: Map<string, Media.Playlist>;
-let TrackMap: Map<string, Media.Track>;
+let Playlist: T.Playlist;
+let PlaylistTracks: T.PlaylistTrack[];
+let PlaylistMap: Map<string, T.Playlist>;
+let TrackMap: Map<string, T.Track>;
 
 /**
  * Call API to retrieve all the folders in AudioMediaRoot that contain an
@@ -38,11 +38,11 @@ console.log(EligiblePlaylists);
 
 /**
  * Given a playlist directory name (name only, not path) fetch its IndexFile and
- * create and return a Media.Playlist object.
+ * create and return a T.Playlist object.
  */
 async function getPlaylist(folderName: string) {
 	const indexFile = `${AudioMediaRoot}/${folderName}/${IndexFile}`;
-	const playlist = await Fetch.json<Media.Playlist>(indexFile);
+	const playlist = await Fetch.json<T.Playlist>(indexFile);
 	return playlist;
 }
 
@@ -65,7 +65,7 @@ ControlsBlock.append(AudioElement);
 let CurrentFolder = '';
 let CurrentPlaylistTrack = 0;
 let PlaylistOffset = 0;
-let SequencedTracks: Media.Track[] = [];
+let SequencedTracks: T.Track[] = [];
 
 export function render() {
 	PAGE.setTitle('Audio Playlist Console');
@@ -156,8 +156,8 @@ function createModalDialog() {
  * panels.
  */
 function refreshInfo(
-	playlist: Media.Playlist,
-	tracks: Media.Track[],
+	playlist: T.Playlist,
+	tracks: T.Track[],
 	newPlaylist: boolean,
 	currentTrack: number,
 	offset: number

@@ -1,7 +1,7 @@
 import { Page } from './lib/page.js';
 import * as Fetch from './lib/fetch.js';
 import { Markup } from './lib/markup.js';
-import * as Media from './lib/play-media.js';
+import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
@@ -23,7 +23,7 @@ let Selection = { playlists: [], start: 0, log: false };
 let Dialog;
 let Playlists;
 let PlaylistTracks;
-let PlaylistMap; // = Media.PlaylistMap(Playlists);
+let PlaylistMap; // = T.PlaylistMap(Playlists);
 let TrackMap; // = Media.TrackMap(Playlists);
 // we need to write path/folder/track.file and index number into a log file
 // and support restarting from that index

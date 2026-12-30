@@ -334,6 +334,31 @@ export type MediaAudioData = {
 	filePaths: string[];
 }
 
+/** for media.ts ... were exported from play-media (e.g., for wedding.ts) */
+/** define types for the JSON data */
+export type Track = { // used in wedding.ts
+	file: string;
+	title: string;
+	performers: string[];
+	composers: string[];
+	date: string;
+	notes: string;
+};
+export type Playlist = { // used in wedding.ts
+	folder: string,
+	title: string,
+	image: string,
+	notes: string,
+	sequence: string[],
+	tracks: Track[],
+};
+/** a flattened object, merged Playlists */
+export type PlaylistTrack = { // used in wedding.ts
+	folder: string,
+	file: string, /** file names (URLs) cannot contain the hash (#) character! */
+};
+
+
 /** for `threads` API */
 export type ThreadQuery = {
 	root: string;

@@ -3,6 +3,18 @@ import * as Fetch from './lib/fetch.js';
 import { Markup } from './lib/markup.js';
 import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
+/**
+ * This is the generic audio playlist module. It was used in June 2026 to play
+ * Becca and Chris's wedding songs, a bundle of four different playlists,
+ * invoked with the URL:
+ * http://localhost/bait-4/index.html?page=audio&folder=wedding
+ *
+ * The `folder` query should specify a folder under the `AudioMediaRoot` folder
+ * that contains an `IndexFile` (see the global constants below). There is a
+ * command line script on the backend server called `new-playlist` (run it with
+ * the "-h" option to see help information). This script will generate an index
+ * file for one or more media/audio folders.
+ */
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
     window.alert(`Cannot connect to: ${PAGE.backend}`);
@@ -72,7 +84,7 @@ document.addEventListener(Media.TrackPlaying, () => {
     console.log(`Event: TrackPlaying`);
     const folderKey = PlaylistTracks[CurrentPlaylistTrack].folder.toLowerCase();
     const fileKey = PlaylistTracks[CurrentPlaylistTrack].file.toLowerCase();
-    const trackKey = Media.TrackMapKey(folderKey, fileKey);
+    const trackKey = Media.trackMapKey(folderKey, fileKey);
     const playlist = PlaylistMap.get(folderKey);
     const track = TrackMap.get(trackKey);
     if (!playlist)
@@ -83,7 +95,7 @@ document.addEventListener(Media.TrackPlaying, () => {
         const newPlaylist = playlist.folder != CurrentFolder;
         if (newPlaylist) {
             PlaylistOffset = CurrentPlaylistTrack;
-            SequencedTracks = Media.SequencedTracks(playlist);
+            SequencedTracks = Media.sequencedTracks(playlist);
         }
         refreshInfo(playlist, SequencedTracks, newPlaylist, CurrentPlaylistTrack, PlaylistOffset);
         log(`TrackPlaying: [${CurrentPlaylistTrack}] ${playlist.folder}/${track.file}`);
@@ -118,16 +130,16 @@ function createModalDialog() {
             Selection.start = 0;
         Selection.log = log.checked;
         Playlist = await getPlaylist(Selection.playlist);
-        PlaylistTracks = Media.PlaylistTracks([Playlist]);
-        PlaylistMap = Media.PlaylistMap([Playlist]);
-        TrackMap = Media.TrackMap([Playlist]);
+        PlaylistTracks = Media.playlistTracks([Playlist]);
+        PlaylistMap = Media.playlistMap([Playlist]);
+        TrackMap = Media.trackMap([Playlist]);
         PAGE.content.append(PlaylistInfo);
         PAGE.content.append(ControlsBlock);
         PAGE.content.append(GridContainer);
         GridContainer.append(TrackList);
         GridContainer.append(TrackInfo);
         console.log(CurrentPlaylistTrack);
-        Media.RunPlaylists(AudioElement, AudioMediaRoot, PlaylistTracks, Selection.start);
+        Media.runPlaylists(AudioElement, AudioMediaRoot, PlaylistTracks, Selection.start);
     });
     return dialog;
 }

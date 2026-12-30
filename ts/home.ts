@@ -8,7 +8,6 @@ import * as W from './lib/widgets.js';
 import { Time } from './lib/time.js';
 import { Park } from './lib/parks.js';
 import { Instrument, Chord, SPN } from './lib/fakesheet.js';
-import * as PlayAudio from './lib/play-audio.js';
 import * as G from './lib/graphics.js';
 import * as Media from './lib/media.js';
 
@@ -548,8 +547,8 @@ function testUTC(testOutput: HTMLDivElement) {
 }
 
 /** 
- * callback function for PlayAudio - when each audio file starts playing,
- * PlayAudio will return the URI of the file, which can be displayed (e.g.,
+ * callback function for playAudio - when each audio file starts playing,
+ * playAudio will return the URI of the file, which can be displayed (e.g.,
  * using console.log, as below) or may be used as a key to a Map to gather
  * information, liner notes, etc. related to the audio file.
  */
@@ -557,28 +556,21 @@ const uriPlaying = (uri: string) => {
 	console.log(`Playing audio file: ${uri}`);
 	return uri;
 };
-/** test the PlayAudio function (from lib/media) */
+/** test the playAudio function (from lib/media) */
 function testAudio(testOutput: HTMLDivElement) {
 	const paragraph = document.createElement('p');
 	const output: string[] = [];
 
 	const folder = '../media/audio/tests/test-harp';
 	const uri = `${folder}/A Minor.m4a`;
-	// const folder = '../media/audio/watts';
-	// const uri = `${folder}/House Boat Summit.m4a`;
 
 	const audio = new Audio();
 	audio.controls = true;
 	testOutput.append(audio);
 	
 	output.push('call Play...');
-	PlayAudio.Play(audio, uri, false);
+	Media.play(audio, uri, false);
 	output.push('...Play completed');
-
-	// const uris = [`${folder}/A Minor.m4a`];
-	// output.push('call PlayList...');
-	// A.PlayList(audio, uris, uriPlaying);
-	// output.push('...PlayList completed');
 
 	paragraph.innerHTML = output.join('<br>');
 	testOutput.append(paragraph);

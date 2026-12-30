@@ -261,7 +261,7 @@ export const PlaylistEnded = 'bait:playlist-ended'; // used in wedding.ts
  * T.Playlist object), return an array of PlaylistTracks, flattened Tracks that
  * can be combined and played in sequence.
  */
-export function PlaylistTracks(playlists) {
+export function playlistTracks(playlists) {
     const playlistTracks = [];
     for (const playlist of playlists) {
         for (const sequencedTrack of playlist.sequence) {
@@ -276,7 +276,7 @@ export function PlaylistTracks(playlists) {
  * Given a `folder` and a `file`, concatenate these two strings, separated by a
  * forward slash, to be used as a Map key in the TrackMap.
  */
-export function TrackMapKey(folder, file) {
+export function trackMapKey(folder, file) {
     /**
      * Note: we initially tried to use a T.PlaylistTrack object as the TrackMap
      * key, but found that it was error-prone when trying to do map.get(key).
@@ -291,7 +291,7 @@ export function TrackMapKey(folder, file) {
  * T.Playlist.tracks, to ensure that every sequenced track has at least a minimal
  * T.Track object.
  */
-export function SequencedTracks(playlist) {
+export function sequencedTracks(playlist) {
     const sequencedTracks = [];
     const tracksMap = new Map();
     for (const track of playlist.tracks) {
@@ -314,7 +314,7 @@ export function SequencedTracks(playlist) {
  * Given an array of `playlists`, return a map of T.Playlist objects keyed by
  * lowercase folder.
  */
-export function PlaylistMap(playlists) {
+export function playlistMap(playlists) {
     const map = new Map();
     for (const playlist of playlists) {
         const key = playlist.folder.toLowerCase();
@@ -326,13 +326,13 @@ export function PlaylistMap(playlists) {
  * Given an array of `playlists`, return a map of sequenced T.Track objects keyed
  * by TrackMapKey.
  */
-export function TrackMap(playlists) {
+export function trackMap(playlists) {
     const map = new Map();
     for (const playlist of playlists) {
         const folder = playlist.folder.toLowerCase();
-        const tracks = SequencedTracks(playlist);
+        const tracks = sequencedTracks(playlist);
         for (const track of tracks) {
-            const key = TrackMapKey(folder, track.file);
+            const key = trackMapKey(folder, track.file);
             map.set(key, track);
         }
     }
@@ -348,7 +348,7 @@ export function TrackMap(playlists) {
  * When the optional `loop` parameter is set to 'true', the entire playlist will
  * be repeated endlessly (or until the user refreshes their page).
  */
-export function RunPlaylists(// used in wedding.ts
+export function runPlaylists(// used in wedding.ts
 audioElement, path, playlistTracks, start = 0, loop = false) {
     const playlistLoaded = new Event(PlaylistLoaded);
     const trackPlaying = new Event(TrackPlaying);
@@ -378,7 +378,7 @@ audioElement, path, playlistTracks, start = 0, loop = false) {
     });
 }
 /**********************************************************************************************
- * The code below is deprecated--the `RunPlaylists` function above should be used instead.
+ * The code below is deprecated--the `runPlaylists` function above should be used instead.
 ***********************************************************************************************/
 /**
  * Given an HTMLAudioElement and an audio file URI or an array of URIs (path
@@ -386,7 +386,7 @@ audioElement, path, playlistTracks, start = 0, loop = false) {
  * optional "loop" parameter is set to 'true', the complete array of audio files
  * will be repeated continuously.
  */
-export function PlayAudio(audioElement, uris, callback, loop = false) {
+export function playAudio(audioElement, uris, callback, loop = false) {
     if (typeof uris == 'string')
         uris = [uris];
     const tracks = {
@@ -413,7 +413,7 @@ export function PlayAudio(audioElement, uris, callback, loop = false) {
  * play each of the audio files in succession. When the optional "loop"
  * parameter is set to 'true', all tracks will be repeated continuously.
  */
-export function PlayAudioTracks(audioElement, uris, loop = false) {
+export function playAudioTracks(audioElement, uris, loop = false) {
     let tracks = {
         uris: uris,
         index: 0,
@@ -428,5 +428,54 @@ export function PlayAudioTracks(audioElement, uris, loop = false) {
             audioElement.load();
             audioElement.play();
         }
+    });
+}
+/**
+ * Given an HTMLAudioElement and a single audio file URI (path name), load the
+ * audio file. When the optional `play` argument is true, the audio file is
+ * played immediately, otherwise the user must press the play button on the
+ * audio control. When the optional `callback` function is provided (a function
+ * taking a single (uri: string) argument), the function will be called when the
+ * URI is played.
+*/
+export function play(audio, uri, play = false, callback = null) {
+    audio.src = uri;
+    audio.load();
+    if (play)
+        audio.play();
+    if (callback !== null)
+        callback(uri);
+}
+/**
+ * Given an HTMLAudioElement and an audio file URI or an array of URIs (path
+ * names), load and play each of the audio files in succession. When the
+ * optional "loop" parameter is set to 'true', the complete array of audio files
+ * will be repeated continuously.
+ *
+ * When the optional `callback` function is provided (a function taking a single
+ * (uri: string) argument), the function will be called as each URI is played.
+ */
+export function playList(audio, uris, callback = null, // (uri: string) => string,
+loop = false) {
+    if (typeof uris == 'string')
+        uris = [uris];
+    const tracks = {
+        uris: uris,
+        index: 0,
+        next: function () { this.index = (this.index + 1) % this.uris.length; },
+        select: function () { return this.uris[this.index]; },
+        play: function () {
+            audio.src = tracks.select();
+            audio.load();
+            audio.play();
+            if (callback !== null)
+                callback(uris[tracks.index]);
+        }
+    };
+    tracks.play();
+    audio.addEventListener('ended', () => {
+        tracks.next();
+        if (tracks.index != 0 || loop)
+            tracks.play();
     });
 }

@@ -1,7 +1,7 @@
 import { Page } from './lib/page.js';
 import * as Fetch from './lib/fetch.js';
 import { Markup, MarkupLine } from './lib/markup.js';
-import { PlayAudioTracks } from './lib/media.js';
+import { playAudioTracks } from './lib/media.js';
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
     window.alert(`Cannot connect to: ${PAGE.backend}`);
@@ -63,14 +63,13 @@ export function render() {
         if (playlist !== null) {
             const tracks = loadTrackList(playlist);
             playTracks(playlist, tracks);
-            // PlayAudio(MainAudioElement, tracks, trackPlaying);
         }
     }
     else { /** The URL does *not* contain "&playlist=folder" */
         displayPlaylistSummaries(Playlists);
     }
 }
-/** callback from PlayAudio */
+/** callback from playAudio */
 const trackPlaying = (audioFile) => {
     console.log(audioFile);
     return audioFile;
@@ -166,9 +165,7 @@ function loadTrackList(playlist) {
             trackElement.innerText = trackTitle;
             trackElement.addEventListener('click', () => {
                 MainAudioElement.pause();
-                // playTracks(playlist, [track]);
                 singleTrack(playlist, track);
-                // PlayAudio(MainAudioElement, `${MediaFolders}/${playlist.folder}/${audioFile}`, trackPlaying);
             });
             documentFragment.append(trackElement);
         }
@@ -249,8 +246,7 @@ function playTracks(playlist, tracks) {
         TrackBlock.innerHTML = '';
     });
     /** Initialize audio player */
-    // PlayAudio(MainAudioElement, audioFiles, trackPlaying); // new function - having issues
-    PlayAudioTracks(MainAudioElement, audioFiles); // old function - works
+    playAudioTracks(MainAudioElement, audioFiles); // old function - works
 }
 /**
  * Given an audio URI and a list of track records, find and return the

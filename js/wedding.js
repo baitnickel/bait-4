@@ -3,6 +3,11 @@ import * as Fetch from './lib/fetch.js';
 import { Markup } from './lib/markup.js';
 import * as Media from './lib/media.js';
 import * as W from './lib/widgets.js';
+/**
+ * This module was used for testing, prior to the completion of the `audio`
+ * module. It may not be functional anymore, and should be deleted once we are
+ * sure there is no valuable code here.
+ */
 const PAGE = new Page();
 if (!PAGE.backendAvailable) {
     window.alert(`Cannot connect to: ${PAGE.backend}`);
@@ -24,7 +29,7 @@ let Dialog;
 let Playlists;
 let PlaylistTracks;
 let PlaylistMap; // = T.PlaylistMap(Playlists);
-let TrackMap; // = Media.TrackMap(Playlists);
+let TrackMap; // = Media.trackMap(Playlists);
 // we need to write path/folder/track.file and index number into a log file
 // and support restarting from that index
 async function getPlaylist(indexFile) {
@@ -77,7 +82,7 @@ document.addEventListener(Media.PlaylistLoaded, () => {
 document.addEventListener(Media.TrackPlaying, () => {
     const folderKey = PlaylistTracks[CurrentPlaylistTrack].folder.toLowerCase();
     const fileKey = PlaylistTracks[CurrentPlaylistTrack].file.toLowerCase();
-    const trackKey = Media.TrackMapKey(folderKey, fileKey);
+    const trackKey = Media.trackMapKey(folderKey, fileKey);
     const playlist = PlaylistMap.get(folderKey);
     const track = TrackMap.get(trackKey);
     if (!playlist)
@@ -88,7 +93,7 @@ document.addEventListener(Media.TrackPlaying, () => {
         const newPlaylist = playlist.folder != CurrentFolder;
         if (newPlaylist) {
             PlaylistOffset = CurrentPlaylistTrack;
-            SequencedTracks = Media.SequencedTracks(playlist);
+            SequencedTracks = Media.sequencedTracks(playlist);
         }
         refreshInfo(playlist, SequencedTracks, newPlaylist, CurrentPlaylistTrack, PlaylistOffset);
         log(`track: [${CurrentPlaylistTrack}] ${playlist.folder}/${track.file}`);
@@ -181,15 +186,15 @@ function createModalDialog() {
             Selection.start = 0;
         Selection.log = log.checked;
         Playlists = await getPlaylists(Selection);
-        PlaylistTracks = Media.PlaylistTracks(Playlists);
-        PlaylistMap = Media.PlaylistMap(Playlists);
-        TrackMap = Media.TrackMap(Playlists);
+        PlaylistTracks = Media.playlistTracks(Playlists);
+        PlaylistMap = Media.playlistMap(Playlists);
+        TrackMap = Media.trackMap(Playlists);
         PAGE.content.append(PlaylistInfo);
         PAGE.content.append(ControlsBlock);
         PAGE.content.append(GridContainer);
         GridContainer.append(TrackList);
         GridContainer.append(TrackInfo);
-        Media.RunPlaylists(MainAudioElement, MediaFolders, PlaylistTracks, Selection.start);
+        Media.runPlaylists(MainAudioElement, MediaFolders, PlaylistTracks, Selection.start);
     });
     return dialog;
 }
